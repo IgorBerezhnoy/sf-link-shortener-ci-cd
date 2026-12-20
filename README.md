@@ -125,3 +125,75 @@ mvn clean verify
 GitHub Actions запускает проверку стиля, сборку
 и автоматические тесты при отправке изменений
 и создании Pull Request.
+
+
+## Docker
+
+Приложение упаковано в Docker-образ с использованием
+многоэтапной сборки (Multistage Build).
+
+### Этапы сборки
+
+- Build — сборка приложения с помощью Maven и JDK 21.
+- Runtime — запуск исполняемого JAR-файла на базе JRE 21.
+
+### Локальная сборка
+
+```bash
+docker build -t link-shortener:1.0 .
+```
+
+### Локальный запуск
+
+```bash
+docker run --rm -it link-shortener:1.0
+```
+
+### Скачивание образа из GitHub Container Registry
+
+```bash
+docker pull ghcr.io/igorberezhnoy/sf-link-shortener-ci-cd:sha-1776bc0
+```
+
+### Запуск опубликованного образа
+
+```bash
+docker run --rm -it --name link-shortener-app ghcr.io/igorberezhnoy/sf-link-shortener-ci-cd:sha-1776bc0
+```
+
+### Проверка работоспособности
+
+1. Выполнить команду `create`.
+2. Ввести исходный URL и лимит переходов.
+3. Скопировать полученную короткую ссылку.
+4. Выполнить команду `find`.
+5. Ввести короткую ссылку и проверить исходный URL.
+6. Завершить приложение командой `exit`.
+
+При запуске с параметром `--rm` без подключения Docker Volume
+данные удаляются вместе с контейнером.
+
+## CI/CD
+
+Автоматизация реализована с помощью GitHub Actions.
+
+Pipeline состоит из двух jobs:
+
+- **Build and Test** — проверка стиля кода, сборка,
+  автоматическое тестирование и сохранение JAR-артефакта.
+- **Build and Push Docker Image** — сборка Docker-образа,
+  автоматическое тегирование и публикация в GHCR.
+
+Проверки выполняются при событиях push и pull_request.
+
+Публикация образа выполняется только при push в ветку main
+после успешного завершения Build and Test.
+
+Для тегирования используются первые семь символов
+хеша Git-коммита с префиксом sha-.
+
+Пример тега: `sha-1776bc0`.
+
+- [GitHub Actions](https://github.com/IgorBerezhnoy/sf-link-shortener-ci-cd/actions)
+- [Dockerfile](./Dockerfile)
+- [CI/CD workflow](./.github/workflows/ci-cd.yml)
